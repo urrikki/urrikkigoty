@@ -1,0 +1,473 @@
+{
+  "winners": {
+    "2003": {
+      "title": "Madden NFL 2004",
+      "picture": "madden2004.jpg"
+    },
+    "2004": {
+      "title": "Grand Theft Auto: San Andreas",
+      "picture": "sanandreas.jpg"
+    },
+    "2005": {
+      "title": "Resident Evil 4",
+      "picture": "re4.jpg"
+    },
+    "2006": {
+      "title": "The Elder Scrolls IV: Oblivion",
+      "picture": "oblivion.jpg"
+    },
+    "2007": {
+      "title": "BioShock",
+      "picture": "bioshock.jpg"
+    },
+    "2008": {
+      "title": "Grand Theft Auto IV",
+      "picture": "gta4.jpg"
+    },
+    "2009": {
+      "title": "Uncharted 2: Among Thieves",
+      "picture": "uncharted2.jpg"
+    },
+    "2010": {
+      "title": "Red Dead Redemption",
+      "picture": "rdr.jpg"
+    },
+    "2011": {
+      "title": "The Elder Scrolls V: Skyrim",
+      "picture": "skyrim.jpg"
+    },
+    "2012": {
+      "title": "The Walking Dead",
+      "picture": "thewalkingdead.jpg"
+    },
+    "2013": {
+      "title": "Grand Theft Auto V",
+      "picture": "gtav.jpg"
+    },
+    "2014": {
+      "title": "Dragon Age: Inquisition",
+      "picture": "dragonageinquisition.jpg"
+    },
+    "2015": {
+      "title": "The Witcher 3: Wild Hunt"
+    },
+    "2016": {
+      "title": "Overwatch"
+    },
+    "2017": {
+      "title": "The Legend of Zelda: Breath of the Wild"
+    },
+    "2018": {
+      "title": "God of War"
+    },
+    "2019": {
+      "title": "Sekiro: Shadows Die Twice"
+    },
+    "2020": {
+      "title": "The Last of Us Part II"
+    },
+    "2021": {
+      "title": "It Takes Two"
+    },
+    "2022": {
+      "title": "Elden Ring"
+    },
+    "2023": {
+      "title": "Baldur's Gate 3"
+    },
+    "2024": {
+      "title": "Astro Bot"
+    },
+    "2025": {
+      "title": "Clair Obscur: Expedition 33"
+    },
+    "2026": {
+      "title": "Grand Theft Auto VI"
+    }
+  },
+  "lists": [
+    {
+      "id": "licences",
+      "type": "licences",
+      "title": "Licences",
+      "intro": "Une note pour la série entière. Ouvre une licence pour voir ses jeux classés un par un.",
+      "theme": "licences",
+      "items": [
+        {
+          "name": "Assassin's Creed",
+          "picture": "ac2.png",
+          "list": "assassins-creed",
+          "rank": null
+        },
+        {
+          "name": "Batman Arkham",
+          "picture": "BatmanArkhamCity.jpg",
+          "list": "batman-arkham",
+          "rank": null
+        },
+        {
+          "name": "BioShock",
+          "picture": "bioshock.jpg",
+          "list": "bioshock",
+          "rank": null
+        },
+        {
+          "name": "Call of Duty",
+          "picture": "mw2.jpg",
+          "list": "call-of-duty",
+          "rank": null
+        },
+        {
+          "name": "The Elder Scrolls",
+          "picture": "skyrim.jpg",
+          "list": "elder-scrolls",
+          "rank": null
+        },
+        {
+          "name": "Fallout",
+          "picture": "fallout4.jpg",
+          "list": "fallout",
+          "rank": null
+        },
+        {
+          "name": "Gears of War",
+          "picture": "gearsofwar2.jpg",
+          "list": "gears-of-war",
+          "rank": null
+        },
+        {
+          "name": "God of War",
+          "picture": "gow3.jpg",
+          "list": "god-of-war",
+          "rank": null
+        },
+        {
+          "name": "Grand Theft Auto",
+          "picture": "gtav.jpg",
+          "list": "grand-theft-auto",
+          "rank": null
+        },
+        {
+          "name": "Halo",
+          "picture": "halo3.jpg",
+          "list": "halo",
+          "rank": null
+        },
+        {
+          "name": "Mass Effect",
+          "picture": "masseffect2.jpg",
+          "list": "mass-effect",
+          "rank": null
+        },
+        {
+          "name": "Metal Gear Solid",
+          "picture": "mgs3.jpg",
+          "list": "metal-gear-solid",
+          "rank": null
+        },
+        {
+          "name": "Super Mario",
+          "picture": "sm3dworld.jpg",
+          "list": "super-mario",
+          "rank": null
+        },
+        {
+          "name": "Uncharted",
+          "picture": "uncharted2.jpg",
+          "list": "uncharted",
+          "rank": null
+        },
+        {
+          "name": "The Legend of Zelda",
+          "picture": "windwaker.jpg",
+          "list": "zelda",
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "indes",
+      "title": "Indés",
+      "intro": "Les petits studios, les jeux faits à peu de monde.",
+      "theme": "indes",
+      "items": [
+        {
+          "name": "journey",
+          "source": "goty"
+        }
+      ]
+    },
+    {
+      "id": "course",
+      "title": "Course",
+      "intro": "Tout ce qui se joue pied au plancher.",
+      "theme": "course",
+      "items": [
+        {
+          "name": "Burnout 3: Takedown",
+          "source": "goty"
+        }
+      ]
+    },
+    {
+      "id": "assassins-creed",
+      "parent": "licences",
+      "title": "Assassin's Creed",
+      "theme": "assassins-creed",
+      "items": [
+        {
+          "name": "Assassin's Creed II",
+          "source": "goty"
+        },
+        {
+          "name": "Assassin's Creed III",
+          "source": "goty"
+        }
+      ]
+    },
+    {
+      "id": "batman-arkham",
+      "parent": "licences",
+      "title": "Batman Arkham",
+      "theme": "batman-arkham",
+      "items": [
+        {
+          "name": "Batman: Arkham Asylum",
+          "source": "goty"
+        },
+        {
+          "name": "Batman: Arkham City",
+          "source": "goty"
+        }
+      ]
+    },
+    {
+      "id": "bioshock",
+      "parent": "licences",
+      "title": "BioShock",
+      "theme": "bioshock",
+      "items": [
+        {
+          "name": "BioShock",
+          "source": "goty"
+        },
+        {
+          "name": "BioShock : Infinite",
+          "source": "goty"
+        }
+      ]
+    },
+    {
+      "id": "call-of-duty",
+      "parent": "licences",
+      "title": "Call of Duty",
+      "theme": "call-of-duty",
+      "items": [
+        {
+          "name": "Call of duty 2",
+          "source": "goty"
+        },
+        {
+          "name": "Call od duty: Modern Warfare 2",
+          "source": "goty"
+        },
+        {
+          "name": "Call of Duty: Black Ops",
+          "source": "goty"
+        }
+      ]
+    },
+    {
+      "id": "elder-scrolls",
+      "parent": "licences",
+      "title": "The Elder Scrolls",
+      "theme": "elder-scrolls",
+      "items": [
+        {
+          "name": "The Elder Scrolls IV: Oblivion",
+          "source": "goty"
+        },
+        {
+          "name": "Skyrim",
+          "source": "goty"
+        }
+      ]
+    },
+    {
+      "id": "fallout",
+      "parent": "licences",
+      "title": "Fallout",
+      "theme": "fallout",
+      "items": [
+        {
+          "name": "Fallout 3",
+          "source": "goty"
+        },
+        {
+          "name": "Fallout 4",
+          "source": "goty"
+        }
+      ]
+    },
+    {
+      "id": "gears-of-war",
+      "parent": "licences",
+      "title": "Gears of War",
+      "theme": "gears-of-war",
+      "items": [
+        {
+          "name": "Gears of war",
+          "source": "goty"
+        },
+        {
+          "name": "Gears of war 2",
+          "source": "goty"
+        }
+      ]
+    },
+    {
+      "id": "god-of-war",
+      "parent": "licences",
+      "title": "God of War",
+      "theme": "god-of-war",
+      "items": [
+        {
+          "name": "God od War",
+          "source": "goty"
+        },
+        {
+          "name": "God of War III",
+          "source": "goty"
+        }
+      ]
+    },
+    {
+      "id": "grand-theft-auto",
+      "parent": "licences",
+      "title": "Grand Theft Auto",
+      "theme": "grand-theft-auto",
+      "items": [
+        {
+          "name": "GTA: Vice City",
+          "source": "goty"
+        },
+        {
+          "name": "GTA: San Andreas",
+          "source": "goty"
+        },
+        {
+          "name": "GTA IV",
+          "source": "goty"
+        },
+        {
+          "name": "Grand Theft Auto V",
+          "source": "goty"
+        }
+      ]
+    },
+    {
+      "id": "halo",
+      "parent": "licences",
+      "title": "Halo",
+      "theme": "halo",
+      "items": [
+        {
+          "name": "Halo 2",
+          "source": "goty"
+        },
+        {
+          "name": "Halo 3",
+          "source": "goty"
+        },
+        {
+          "name": "Halo Reach",
+          "source": "goty"
+        }
+      ]
+    },
+    {
+      "id": "mass-effect",
+      "parent": "licences",
+      "title": "Mass Effect",
+      "theme": "mass-effect",
+      "items": [
+        {
+          "name": "Mass Effect",
+          "source": "goty"
+        },
+        {
+          "name": "Mass Effect 2",
+          "source": "goty"
+        },
+        {
+          "name": "Mass effect 3",
+          "source": "goty"
+        }
+      ]
+    },
+    {
+      "id": "metal-gear-solid",
+      "parent": "licences",
+      "title": "Metal Gear Solid",
+      "theme": "metal-gear-solid",
+      "items": [
+        {
+          "name": "Metal Gear Solid 3: Snake Eater",
+          "source": "goty"
+        },
+        {
+          "name": "Metal Gear Solid 4: Guns of the Patriots",
+          "source": "goty"
+        }
+      ]
+    },
+    {
+      "id": "super-mario",
+      "parent": "licences",
+      "title": "Super Mario",
+      "theme": "super-mario",
+      "items": [
+        {
+          "name": "Super Mario 3D World",
+          "source": "goty"
+        },
+        {
+          "name": "Super Mario Maker",
+          "source": "goty"
+        }
+      ]
+    },
+    {
+      "id": "uncharted",
+      "parent": "licences",
+      "title": "Uncharted",
+      "theme": "uncharted",
+      "items": [
+        {
+          "name": "Unchated 2 : Among Thieves",
+          "source": "goty"
+        },
+        {
+          "name": "Uncharted 3: Drake's Deception",
+          "source": "goty"
+        }
+      ]
+    },
+    {
+      "id": "zelda",
+      "parent": "licences",
+      "title": "The Legend of Zelda",
+      "theme": "zelda",
+      "items": [
+        {
+          "name": "The Legend of Zelda : Wind Waker",
+          "source": "goty"
+        },
+        {
+          "name": "The Legend of Zleda: Skyward sword",
+          "source": "goty"
+        }
+      ]
+    }
+  ]
+}

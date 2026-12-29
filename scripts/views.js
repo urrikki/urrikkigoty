@@ -1,196 +1,112 @@
-function resolveImageSrc(picture) {
-    if (!picture) return PLACEHOLDER_SVG;
-    if (picture.startsWith('data:') || picture.startsWith('http')) return picture;
-    return 'pictures/' + picture;
+// ===== VUES : tier list, cérémonies / années, galerie =====
+import { h, plural, excerpt } from './dom.js';
+import { RANKS, rankName, setPicture, slug, itemsOf, getList, winnerOf, winningYear } from './data.js';
+import { themeOf, customAccent } from './themes.js';
+
+const FEW = 6;        // en dessous, chaque jeu a droit à une grande fiche
+const WALL = 40;      // au-dessus, la galerie devient un mur à parcourir
+
+const byPosition = (a, b) => (a.position ?? 999) - (b.position ?? 999);
+
+function picture(item, options) {
+    const img = h('img', { alt: '', loading: 'lazy', decoding: 'async', draggable: false });
+    setPicture(img, item.picture, options);
+    return img;
 }
 
-const PLACEHOLDER_SVG = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="%23ddd"/></svg>';
-
-// ===== VUE COURANTE =====
-function switchView(view) {
-    AppState.currentView = view;
-    document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
-    document.getElementById('tierListView').style.display = view === 'tierlist' ? '' : 'none';
-    document.getElementById('timelineView').style.display = view === 'timeline' ? '' : 'none';
-    document.getElementById('galleryView').style.display = view === 'gallery' ? '' : 'none';
-    renderCurrentView();
+// Jaquette d'un jeu. rich : avec l'année et le début de la critique.
+export function gameCard(item, listId, { rich = false, full = false } = {}) {
+    const year = listId === 'goty' ? winningYear(item) : null;
+    return h(`a.item.game${year ? '.winner' : ''}${rich ? '.rich' : ''}`, {
+        href: `#/${listId}/${slug(item.name)}`,
+        draggable: false,
+        dataset: { name: item.name },
+        title: rich ? null : item.name
+    },
+    h('span.cover', {}, picture(item, { full })),
+    rich
+        ? h('span.blurb', {}, h('span.name', {}, item.name), h('span.sub', {}, year ? `Jeu de l'année ${year}` : String(item.year ?? '')), h('span.quote', {}, excerpt(item.review)))
+        : h('span.name', {}, item.name),
+    year && !rich && h('span.won', {}, `GOTY ${year}`));
 }
 
-function renderCurrentView() {
-    applyFiltersAndSort();
-    if (AppState.currentView === 'tierlist') renderTierList();
-    else if (AppState.currentView === 'timeline') renderTimeline();
-    else if (AppState.currentView === 'gallery') renderGallery();
-    updateGameCount();
-    document.dispatchEvent(new CustomEvent('viewRendered'));
+// Coffret d'une licence : porte déjà les couleurs de sa propre page
+export function licenceCard(item) {
+    const list = getList(item.list);
+    const games = itemsOf(item.list);
+    const others = games.filter(g => g.picture !== item.picture).slice(0, 2);
+    return h('a.item.licence', {
+        href: `#/${item.list}`,
+        draggable: false,
+        dataset: { name: item.name, theme: themeOf(list?.theme) },
+        style: customAccent(list?.color)
+    },
+    h('span.fan', {}, others.map(g => h('span.cover', {}, picture(g))), h('span.cover', {}, picture(item))),
+    h('span.name', {}, item.name),
+    h('span.sub', {}, plural(games.length, 'jeu')));
 }
 
-// ===== TIER LIST =====
-async function renderTierList() {
-    destroyDragDrop();
-    const container = document.getElementById('tierList');
-    
-    // 1. Construire la structure des tiers (labels + conteneurs vides)
-    container.innerHTML = '';
-    TIERS.forEach(tier => {
-        const row = document.createElement('div');
-        row.className = 'tier-row';
-        row.innerHTML = `
-            <div class="tier-label" style="--tier-color: var(--tier-${tier.toLowerCase()})">
-                <span>${tier}</span>
-            </div>
-            <div class="tier-games" id="tier-${tier.toLowerCase()}"></div>`;
-        container.appendChild(row);
+// admin : grille simple, celle qui se réorganise au glisser-déposer
+export function renderTiers(list, items, { admin = false, filtered = false } = {}) {
+    const few = !admin && !list.type && items.length <= FEW;
+    const card = item => (item.list ? licenceCard(item) : gameCard(item, list.id, { rich: few }));
+    const row = (rank, label) => {
+        const own = items.filter(i => (i.rank ?? null) === rank).sort(byPosition);
+        if (!own.length && !admin) return null;
+        // Le tier S défile en grand, sauf quand on cherche ou qu'on classe
+        const parade = rank === 'S' && !admin && !few && !filtered && !list.type && own.length > 1;
+        return h(`section.tier${parade ? '.parade' : ''}`, { dataset: { rank: rank ?? '' }, 'aria-label': rankName(rank) },
+            h('div.tier-pin', {},
+                h('h2.letter', {}, h('span', {}, label)),
+                h('div.items', { dataset: { rank: rank ?? '' } }, own.map(i => (parade ? gameCard(i, list.id, { rich: true, full: true }) : card(i))))));
+    };
+    const ranked = RANKS.map(r => row(r, r));
+    const tray = row(null, 'À classer');
+    // En admin, ce qui reste à classer passe devant : c'est de là que partent les cartes
+    return h(`div.tiers${few ? '.few' : ''}`, {}, admin ? [tray, ...ranked] : [...ranked, tray]);
+}
+
+export function renderYears(list, items) {
+    const years = [...new Set(items.map(i => i.year))].filter(Boolean).sort((a, b) => b - a);
+    const rankIndex = i => (i.rank ? RANKS.indexOf(i.rank) : RANKS.length);
+    const sections = years.map(year => {
+        const games = items.filter(i => i.year === year).sort((a, b) => rankIndex(a) - rankIndex(b) || byPosition(a, b));
+        const won = list.id === 'goty' ? winnerOf(year) : null;
+        const winner = won && games.find(g => winningYear(g) === String(year));
+        const card = (g, options) => {
+            const el = gameCard(g, list.id, options);
+            el.append(h('span.rank', { 'aria-label': rankName(g.rank) }, g.rank || '?'));
+            return el;
+        };
+        return h('section.year', { dataset: { year } },
+            h('h2', {}, String(year)),
+            winner && h('div.laureate', {}, card(winner, { full: true })),
+            h('div.nominees', {},
+                won && h('p.absent', {}, winner ? 'Aussi en lice' : `Gagnant : ${won.title}, pas encore noté.`),
+                h('div.items', {}, games.filter(g => g !== winner).map(g => card(g)))));
     });
+    const timeline = years.length > 3;
+    return h(`div.years${timeline ? '.timeline' : ''}`, {},
+        h('div.timeline-pin', {},
+            timeline && h('nav.year-index', { 'aria-label': 'Aller à une année' }, years.map(y => h('button', { type: 'button', dataset: { year: y } }, String(y)))),
+            h('div.timeline-track', {}, sections)));
+}
 
-    // 2. Remplir chaque tier avec les jeux dans l'ORDRE D'AJOUT (pas trié par position)
-    //    -> on utilise l'ordre de AppState.filteredGames (qui respecte l'ordre original)
-    const groupedByRank = {};
-    AppState.filteredGames.forEach(game => {
-        if (!groupedByRank[game.rank]) groupedByRank[game.rank] = [];
-        groupedByRank[game.rank].push(game);
-    });
-
-    for (const tier of TIERS) {
-        const games = groupedByRank[tier] || [];
-        // Ordre actuel = ordre du tableau (ordre d'ajout)
-        const tierContainer = document.getElementById(`tier-${tier.toLowerCase()}`);
-        games.forEach((game, idx) => {
-            const el = createGameElement(game, idx);
-            tierContainer.appendChild(el);
-        });
+export function renderGallery(list, items) {
+    if (!list.type && items.length >= WALL) {
+        const cards = items.map(item => gameCard(item, list.id));
+        return h('div.wall', { role: 'group', 'aria-label': 'Mur de jaquettes, à faire glisser' },
+            h('div.wall-plane', {}, cards), h('p.wall-hint', {}, 'Attrape le mur et fais-le glisser'));
     }
-
-    // 3. Capturer les positions actuelles (FLIP: First)
-    const items = document.querySelectorAll('.game-item');
-    const firstRects = Array.from(items).map(el => el.getBoundingClientRect());
-
-    // 4. Réorganiser le DOM selon l'ordre des positions (trier par game.position)
-    for (const tier of TIERS) {
-        const games = groupedByRank[tier] || [];
-        // Trier selon game.position (valeurs numériques)
-        games.sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
-        const tierContainer = document.getElementById(`tier-${tier.toLowerCase()}`);
-        // Vider le conteneur et réinjecter dans le nouvel ordre
-        tierContainer.innerHTML = '';
-        games.forEach((game, idx) => {
-            // On récupère l'élément existant (grâce à son data-name)
-            const existingEl = Array.from(document.querySelectorAll('.game-item')).find(
-                el => el.dataset.name === game.name
-            );
-            if (existingEl) {
-                tierContainer.appendChild(existingEl);
-            } else {
-                // Sécurité : recréer l'élément
-                const newEl = createGameElement(game, idx);
-                tierContainer.appendChild(newEl);
-            }
-        });
-    }
-
-    // 5. Capturer les positions finales (Last)
-    const lastRects = Array.from(document.querySelectorAll('.game-item')).map(el => el.getBoundingClientRect());
-
-    // 6. Animer (Invert & Play)
-    items.forEach((el, i) => {
-        const first = firstRects[i];
-        const last = lastRects[i];
-        const deltaX = first.left - last.left;
-        const deltaY = first.top - last.top;
-        if (Math.abs(deltaX) > 1 || Math.abs(deltaY) > 1) {
-            gsap.fromTo(el, 
-                { x: deltaX, y: deltaY, opacity: 1 },
-                { x: 0, y: 0, duration: 0.6, ease: 'back.out(0.6)' }
-            );
-        }
-    });
-
-    // Réactiver drag & drop si admin
-    if (AppState.isAdminMode && typeof enableDragDrop === 'function') {
-        enableDragDrop();
-    }
-}
-function createGameElement(game, index = 0) {
-    const div = document.createElement('div');
-    div.className = 'game-item';
-    div.dataset.name = game.name;
-    if (AppState.selectedForComparison.some(g => g.name === game.name)) div.classList.add('compare-selected');
-    div.style.animationDelay = `${index * 0.03}s`;
-
-    const img = document.createElement('img');
-    img.src = resolveImageSrc(game.picture);
-    img.alt = `${game.name} – illustration emblématique de l'expérience GOTY`;
-    img.loading = 'lazy';
-    img.onerror = () => img.src = PLACEHOLDER_SVG;
-    div.appendChild(img);
-
-    div.addEventListener('click', () => {
-        if (AppState.comparisonMode) selectForComparison(game, div);
-        else showGameModal(game);
-    });
-    return div;
+    return h('div.gallery', {}, items.map(item => {
+        const el = item.list ? licenceCard(item) : gameCard(item, list.id);
+        if (!item.list) el.append(h('span.sub', {}, [item.year, rankName(item.rank)].filter(Boolean).join(', ')));
+        return el;
+    }));
 }
 
-// ===== TIMELINE =====
-function renderTimeline() {
-    const container = document.getElementById('timelineView');
-    container.innerHTML = '';
-    const byYear = new Map();
-    AppState.filteredGames.forEach(g => {
-        if (!byYear.has(g.year)) byYear.set(g.year, []);
-        byYear.get(g.year).push(g);
-    });
-    const sorted = [...byYear.entries()].sort((a, b) => b[0] - a[0]);
-    sorted.forEach(([year, games], yi) => {
-        const section = document.createElement('div');
-        section.className = 'timeline-year';
-        section.style.animationDelay = `${yi * 0.08}s`;
-        games.sort((a, b) => TIERS.indexOf(a.rank) - TIERS.indexOf(b.rank));
-        section.innerHTML = `
-            <div class="timeline-marker">${year}</div>
-            <div class="timeline-connector"></div>
-            <div class="timeline-content">
-                <div class="timeline-header">
-                    <span>${games.length} jeu${games.length > 1 ? 'x' : ''}</span>
-                </div>
-                <div class="timeline-games" id="timeline-${year}"></div>
-            </div>`;
-        container.appendChild(section);
-        const gamesContainer = section.querySelector('.timeline-games');
-        games.forEach((game, i) => {
-            const wrapper = document.createElement('div');
-            wrapper.className = 'timeline-game-wrapper';
-            wrapper.appendChild(createGameElement(game, i));
-            const tag = document.createElement('span');
-            tag.className = 'tier-tag';
-            tag.textContent = game.rank;
-            wrapper.appendChild(tag);
-            gamesContainer.appendChild(wrapper);
-        });
-    });
-}
-
-// ===== GALERIE =====
-function renderGallery() {
-    const container = document.getElementById('galleryView');
-    container.innerHTML = '';
-    AppState.filteredGames.forEach((game, i) => {
-        const card = document.createElement('div');
-        card.className = 'gallery-card';
-        card.style.animationDelay = `${i * 0.04}s`;
-        const imgSrc = resolveImageSrc(game.picture);
-        card.innerHTML = `
-            <div class="gallery-card-img">
-                <img src="${imgSrc}" alt="${game.name}" loading="lazy">
-            </div>
-            <div class="gallery-card-info">
-                <h3>${game.name}</h3>
-                <div class="gallery-card-meta">
-                    <span><i class="far fa-calendar-alt"></i> ${game.year}</span>
-                    <span><i class="fas fa-trophy"></i> ${game.rank}</span>
-                </div>
-            </div>`;
-        card.addEventListener('click', () => showGameModal(game));
-        container.appendChild(card);
-    });
+export function renderEmpty(list, filtered) {
+    return h('p.empty', {}, filtered
+        ? 'Aucun jeu ne correspond à ces filtres.'
+        : `Aucun jeu noté dans ${list.title} pour le moment.`);
 }

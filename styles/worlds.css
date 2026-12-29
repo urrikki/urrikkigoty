@@ -1,0 +1,84 @@
+/* ==========================================================
+   Ce que chaque univers change au-delà de sa palette :
+   en-tête, lettres de tier, forme des jaquettes.
+   Le décor 3D, lui, est dans scripts/worlds/.
+   ========================================================== */
+
+:root[data-theme="goty"], :root[data-theme="course"], :root[data-theme="batman-arkham"], :root[data-theme="bioshock"],
+:root[data-theme="fallout"], :root[data-theme="halo"], :root[data-theme="mass-effect"], :root[data-theme="metal-gear-solid"],
+:root[data-theme="zelda"] { color-scheme: dark; }
+
+/* ── GOTY : la cérémonie. Le titre barre toute la scène, sous la statuette ── */
+:root[data-theme="goty"] .hero h1 { max-width: none; font-size: 5.95vw; font-stretch: 150%; font-weight: 850; white-space: nowrap; }
+:root[data-theme="goty"] :is(.letter, .year h2, .sheet h2, .panel h2, .rich .name, .sheet-rank) { font-stretch: 140%; }
+:root[data-theme="goty"] .timeline .year h2 { font-stretch: 100%; }
+:root[data-theme="goty"] .sheet h2 { font-size: clamp(2rem, 3.6vw, 3.8rem); }
+:root[data-theme="goty"] .rich .name { font-size: clamp(1.4rem, 2.3vw, 2.4rem); }
+:root[data-theme="goty"] .winner .cover { box-shadow: 0 0 0 3px var(--accent); }
+@media (max-width: 760px) {
+    :root[data-theme="goty"] .hero h1 { font-size: 14.5vw; font-stretch: 112%; white-space: normal; }
+}
+
+/* ── Licences : le rayon. Chaque rangée est une planche ── */
+:root[data-theme="licences"] .tier-pin { grid-template-columns: 1fr; }
+:root[data-theme="licences"] .tier::before { content: none; }
+:root[data-theme="licences"] .letter { font-size: 3.5rem; }
+:root[data-theme="licences"] .tier[data-rank=""] .letter { font-size: 2.4rem; }
+:root[data-theme="licences"] .letter span { position: static; }
+:root[data-theme="licences"] .items { gap: 2.5rem 2.25rem; padding: 1rem 1rem 2.5rem; border-bottom: 14px solid var(--ink); }
+
+/* ── Indés : le fanzine. Encre décalée, jaquettes collées de travers ── */
+:root[data-theme="indes"] .hero h1 { text-shadow: 6px 5px 0 #FF9DB0; }
+:root[data-theme="indes"] .items .cover { border: 5px solid #fff; border-radius: 0; box-shadow: 5px 5px 0 var(--accent); }
+:root[data-theme="indes"] .item:nth-child(odd) { rotate: -1.6deg; }
+:root[data-theme="indes"] .item:nth-child(even) { rotate: 1.3deg; }
+
+/* ── Course : le tableau des temps ── */
+:root[data-theme="course"] .tier { border-left: 14px solid var(--rank); background: var(--surface); margin-bottom: 6px; padding-left: 1rem; padding-right: 1rem; }
+:root[data-theme="course"] .tier::before { content: none; }
+:root[data-theme="course"] .items .cover { clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); }
+:root[data-theme="course"] .hero h1 { font-size: clamp(6rem, 21vw, 21rem); line-height: .76; }
+
+/* ── Licences, une par une ── */
+:root[data-theme="assassins-creed"] .items .cover { clip-path: polygon(0 0, 100% 0, 100% 88%, 82% 100%, 0 100%); }
+:root[data-theme="assassins-creed"] .letter { border-left: 3px solid var(--accent); padding-left: .12em; }
+
+:root[data-theme="batman-arkham"] .items .cover { border-radius: 50% 50% 2px 2px / 16% 16% 2px 2px; }
+
+:root[data-theme="bioshock"] .items .cover { border: 3px solid var(--accent); outline: 1px solid var(--accent); outline-offset: 4px; }
+
+:root[data-theme="call-of-duty"] .tier::before { height: 3px; background: repeating-linear-gradient(90deg, var(--ink) 0 18px, transparent 18px 30px); }
+:root[data-theme="call-of-duty"] .letter span { border: 6px solid var(--rank); padding: .12em .16em .06em; font-size: .7em; }
+
+:root[data-theme="elder-scrolls"] .items .cover { clip-path: polygon(50% 0, 100% 7%, 100% 93%, 50% 100%, 0 93%, 0 7%); }
+
+:root[data-theme="fallout"] .items .cover { border-radius: 14px; border: 4px solid var(--accent); }
+:root[data-theme="fallout"] .tier::before { height: 4px; background: var(--accent); }
+
+:root[data-theme="gears-of-war"] .items .cover { clip-path: polygon(12% 0, 88% 0, 100% 8%, 100% 92%, 88% 100%, 12% 100%, 0 92%, 0 8%); }
+:root[data-theme="gears-of-war"] .tier::before { height: 6px; background: var(--ink); }
+
+:root[data-theme="god-of-war"] .hero h1 { max-width: 7ch; }
+:root[data-theme="god-of-war"] .items .cover { border-bottom: 10px solid var(--accent); }
+
+:root[data-theme="grand-theft-auto"] .items .cover { border: 5px solid var(--ink); border-radius: 0; }
+:root[data-theme="grand-theft-auto"] .tier::before { height: 7px; background: var(--ink); }
+:root[data-theme="grand-theft-auto"] .hero h1 { color: #fff; -webkit-text-stroke: .09em var(--ink); paint-order: stroke fill; max-width: 7ch; }
+
+:root[data-theme="halo"] .items .cover { border-radius: 2px 26px 2px 26px; }
+
+:root[data-theme="mass-effect"] .tier::before { height: 4px; background: linear-gradient(90deg, #F1F4F8 0 12%, var(--accent) 12% 34%, transparent 34%); }
+:root[data-theme="mass-effect"] .items .cover { border-radius: 0 22px 0 0; }
+
+:root[data-theme="metal-gear-solid"] .items .cover { border: 1px solid var(--accent); border-radius: 0; }
+:root[data-theme="metal-gear-solid"] .items .cover::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgb(0 20 14 / .28) 2px 4px); pointer-events: none; }
+
+:root[data-theme="super-mario"] .items .cover { border: 5px solid #fff; border-radius: 18px; }
+:root[data-theme="super-mario"] .letter span { display: grid; place-items: center; width: 1.25em; aspect-ratio: 1; font-size: .72em; background: #FFCB2E; color: #5B2A0E; border: .06em solid #5B2A0E; border-radius: .16em; }
+:root[data-theme="super-mario"] .tier[data-rank=""] .letter span, :root[data-theme="super-mario"] .tier[data-rank="NP"] .letter span { width: auto; aspect-ratio: auto; padding: .15em .25em; }
+
+:root[data-theme="uncharted"] .items .cover { border: 8px solid #F4EBD3; border-radius: 0; box-shadow: 0 3px 9px rgb(43 32 18 / .4); }
+:root[data-theme="uncharted"] .item:nth-child(odd) { rotate: -1.2deg; }
+:root[data-theme="uncharted"] .item:nth-child(even) { rotate: 1.5deg; }
+
+:root[data-theme="zelda"] .items .cover { border-radius: 8px; box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px var(--bg), 0 0 0 7px var(--accent); }
