@@ -14,7 +14,10 @@ const review = item => h('div.review', {},
 
 // Boîtier de jeu en volume : face, tranche, dos
 function gameCase(item, ratio) {
+    const light = h('img', { alt: '' });
+    setPicture(light, item.picture);
     return h('div.case', { style: `--ratio:${ratio}` },
+        h('span.case-light', { 'aria-hidden': 'true' }, light),
         h('div.case-box', {},
             cover(item),
             h('span.case-spine', { 'aria-hidden': 'true' }, h('b', {}, item.name)),
@@ -50,16 +53,13 @@ export function showDetail(item, list, siblings, admin) {
     const direction = shown === null ? 0 : Math.sign(index - shown);
     shown = index;
 
-    const back = h('img', { alt: '' });
-    setPicture(back, item.picture);
     dialog.dataset.rank = item.rank || '';
     dialog.replaceChildren(
-        h('div.sheet-back', { 'aria-hidden': 'true' }, back),
-        h('span.sheet-rank', { 'aria-hidden': 'true' }, item.rank || '?'),
         h('button.close', { type: 'button', onclick: () => closeCase(dialog) }, 'Fermer'),
         h('article', {},
             gameCase(item, ratio),
             h('div.body', {},
+                h('span.sheet-rank', { 'aria-hidden': 'true' }, item.rank || '?'),
                 h('h2', { id: 'detailTitle' }, item.name),
                 h('p.facts', {},
                     h('strong.badge', {}, rankName(item.rank)),

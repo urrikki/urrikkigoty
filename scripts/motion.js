@@ -62,12 +62,15 @@ export function startMotion() {
         const y = scrollY;
         $('topbar').classList.toggle('solid', y > heroRun + innerHeight * 0.55);
         if (!stage) return;
-        stage.scroll = calm.matches || peeking ? 0 : clamp(0, 1, y / (heroRun + innerHeight * 0.3));
-        stage.veilTo = peeking ? 0 : clamp(0, 1, (y - heroRun * 0.7) / (innerHeight * 0.72)) * (stage.current?.veil ?? 0.86) * (open ? 0.5 : 1);
+        const sheet = $('detail').open && !$('detail').classList.contains('leaving');
+        stage.spotTo = sheet ? 1 : 0;
+        stage.scroll = calm.matches || peeking || sheet ? 0 : clamp(0, 1, y / (heroRun + innerHeight * 0.3));
+        stage.veilTo = peeking || sheet ? 0 : clamp(0, 1, (y - heroRun * 0.7) / (innerHeight * 0.72)) * (stage.current?.veil ?? 0.86) * (open ? 0.5 : 1);
         stage.speed = lenis ? lenis.velocity / 30 : 0;
-        stage.paused = Boolean(document.querySelector('.sheet[open], .atlas[open]:not(.live)'));
+        stage.paused = Boolean(document.querySelector('.atlas[open]:not(.live)'));
         stage.tick(delta / 1000);
     });
+    addEventListener('resize', spotCase);
     wide.addEventListener('change', () => { if (last) playView(...last); });
 }
 
@@ -425,11 +428,21 @@ function magnets() {
     }, { passive: true });
 }
 
+// Le sujet du décor se place derrière le boîtier
+function spotCase() {
+    const stand = $('detail').querySelector('.case');
+    if (!stand || !stage) return;
+    const box = stand.getBoundingClientRect();
+    stage.spot = [((box.left + box.width / 2) / innerWidth) * 2 - 1, 1 - ((box.top + box.height / 2) / innerHeight) * 2];
+}
+
 // ── Fiche : la jaquette quitte la liste, devient un boîtier et se pose ──
 export function openCase(sheet, from, direction = 0) {
     // Une fermeture encore en cours refermerait cette fiche-ci
     gsap.killTweensOf(sheet);
     gsap.set(sheet, { clearProps: 'opacity,visibility,transform' });
+    sheet.classList.remove('leaving');
+    spotCase();
     const box = sheet.querySelector('.case-box');
     const drag = turnable(sheet.querySelector('.case'), box);
     if (!moving()) return;
@@ -439,18 +452,19 @@ export function openCase(sheet, from, direction = 0) {
         const a = from.getBoundingClientRect(), b = stand.getBoundingClientRect();
         tl.from(stand, { x: a.left + a.width / 2 - b.left - b.width / 2, y: a.top + a.height / 2 - b.top - b.height / 2, scale: a.height / b.height, duration: 1.05, ease: 'expo.inOut', clearProps: 'transform' }, 0)
             .fromTo(drag, { turn: 0 }, { turn: 360 + REST, duration: 1.35, ease: 'power3.inOut', onComplete: () => { drag.turn = REST; } }, 0)
-            .from(sheet.querySelector('.sheet-back'), { autoAlpha: 0, duration: 0.6 }, 0);
+            .from(sheet.querySelector('.case-light'), { autoAlpha: 0, duration: 0.9 }, 0.6);
     } else {
         tl.fromTo(drag, { turn: REST - (direction || 1) * 220 }, { turn: REST, duration: 1, ease: 'expo.out' }, 0);
     }
     const at = from ? 0.55 : 0.1;
     tl.from(sheet.querySelector('.sheet-rank'), { scale: 2.6, autoAlpha: 0, duration: 0.45, ease: 'power4.in' }, at)
         .fromTo(sheet.querySelector('article'), { x: -7 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, .25)', clearProps: 'transform' }, at + 0.45)
-        .from(sheet.querySelectorAll('.body > *'), { y: 46, autoAlpha: 0, duration: 0.8, ease: 'power3.out', stagger: 0.07, clearProps: 'transform,opacity,visibility' }, at);
+        .from(sheet.querySelectorAll('.body > :not(.sheet-rank)'), { y: 46, autoAlpha: 0, duration: 0.8, ease: 'power3.out', stagger: 0.07, clearProps: 'transform,opacity,visibility' }, at);
 }
 
 export function closeCase(sheet) {
     if (!moving()) { sheet.close(); return; }
+    sheet.classList.add('leaving'); // la liste réapparaît pendant que la fiche s'efface
     gsap.to(sheet, { autoAlpha: 0, scale: 0.97, duration: 0.26, ease: 'power2.in', onComplete: () => { sheet.close(); gsap.set(sheet, { clearProps: 'opacity,visibility,transform' }); } });
 }
 

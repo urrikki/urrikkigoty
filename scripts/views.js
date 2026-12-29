@@ -1,8 +1,7 @@
 // ===== VUES : tier list, cérémonies / années, galerie =====
 import { h, plural, excerpt } from './dom.js';
-import { RANKS, rankName, setPicture, slug, itemsOf, getList, licenceOf, winnerOf, winningYear } from './data.js';
+import { RANKS, rankName, setPicture, slug, itemsOf, getList, winnerOf, winningYear } from './data.js';
 import { themeOf, customAccent } from './themes.js';
-import { dye } from './board.js';
 
 const FEW = 3;        // en dessous, chaque jeu a droit à une grande fiche
 const WALL = 40;      // au-dessus, la galerie devient un mur à parcourir
@@ -16,22 +15,18 @@ function picture(item, options) {
 }
 
 // Jaquette d'un jeu. rich : avec l'année et le début de la critique.
-// Son cadre a la forme de sa licence (à défaut, de la liste) et la couleur de sa propre jaquette.
 function gameCard(item, listId, { rich = false, full = false } = {}) {
     const year = listId === 'goty' ? winningYear(item) : null;
-    const img = picture(item, { full });
-    const card = h(`a.item.game${year ? '.winner' : ''}${rich ? '.rich' : ''}`, {
+    return h(`a.item.game${year ? '.winner' : ''}${rich ? '.rich' : ''}`, {
         href: `#/${listId}/${slug(item.name)}`,
         draggable: false,
-        dataset: { name: item.name, skin: themeOf((licenceOf(item) ?? getList(listId)).theme) }
+        dataset: { name: item.name }
     },
-    h('span.cover', {}, img),
+    h('span.cover', {}, picture(item, { full })),
     rich
         ? h('span.blurb', {}, h('span.name', {}, item.name), h('span.sub', {}, year ? `Jeu de l'année ${year}` : String(item.year ?? '')), h('span.quote', {}, excerpt(item.review)))
         : h('span.name', {}, item.name),
     year && !rich && h('span.won', {}, 'GOTY ', h('span', {}, year)));
-    dye(card, img, item.picture);
-    return card;
 }
 
 // Coffret d'une licence : porte déjà les couleurs de sa propre page

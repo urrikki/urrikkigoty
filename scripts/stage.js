@@ -104,6 +104,9 @@ export class Stage {
         this.still = false;
         this.odd = false;
         this.scroll = 0;
+        this.spot = [0, 0];  // où placer le sujet quand une fiche est ouverte (centre 0, bords -1 et 1)
+        this.spotTo = 0;     // 1 : sujet à cette place, 0 : sujet à sa place habituelle
+        this.spotted = 0;
         this.speed = 0;
         this.time = 0;
         this.quality = 1;
@@ -268,6 +271,7 @@ export class Stage {
         u.uEnter.value = world.enter;
         u.uPointer.value.set(this.pointer.x, this.pointer.y);
         world.frame({ t: u.uTime.value, dt, s: world.scroll, px: this.pointer.x, py: this.pointer.y, v: this.speed, enter: world.enter });
+        if (this.spotted || world.moved) { world.center(this.spot, this.spotted); world.moved = this.spotted > 0; }
         world.camera.updateProjectionMatrix();
         this.renderer.setRenderTarget(target);
         if (world.render) world.render(this.renderer, target);
@@ -285,8 +289,9 @@ export class Stage {
         // Redimensionner efface le canvas : il faut redessiner, même en pause
         if ((this.paused && !this.dirty) || !this.current || document.hidden || this.canvas.hidden) return;
         if (this.still) {
-            if (!this.dirty && this.veil === this.veilTo) return;
+            if (!this.dirty && this.veil === this.veilTo && this.spotted === this.spotTo) return;
             this.veil = this.veilTo;
+            this.spotted = this.spotTo;
         } else if (!this.dirty && this.veil > 0.8 && !this.next && (this.odd = !this.odd)) {
             this.owed = delta; // scène presque couverte par la liste : une image sur deux
             return;
@@ -296,6 +301,8 @@ export class Stage {
         const dt = this.still ? 0 : Math.min(delta + (this.owed || 0), 0.05);
         this.owed = 0;
         this.veil = this.still ? this.veil : damp(this.veil, this.veilTo, 9, dt);
+        this.spotted = this.still ? this.spotted : damp(this.spotted, this.spotTo, 4, dt);
+        if (!this.spotTo && this.spotted < 0.001) this.spotted = 0;
         this.time += dt;
         const p = this.pointer;
         p.x = damp(p.x, p.tx, 3.2, dt);

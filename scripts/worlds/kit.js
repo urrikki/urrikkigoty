@@ -82,14 +82,25 @@ export class World {
     resize(width, height) {
         const tall = width / height < 0.85;
         const { camera } = this;
-        const [x, y] = tall ? this.focusTall : this.focus;
         camera.aspect = width / height;
         camera.fov = tall ? Math.min(this.fov * 1.5, 80) : this.fov;
-        camera.setViewOffset(width, height, (-x * width) / 2, (y * height) / 2, width, height);
-        this.uniforms.uFocus.value.set(x, y);
+        camera.setViewOffset(width, height, 0, 0, width, height);
         this.uniforms.uAspect.value = width / height;
         this.uniforms.uPixel.value = height;
         this.tall = tall;
+        this.center();
+    }
+
+    // Amène le sujet à sa place habituelle, ou vers un autre point en le grossissant (k : 0 à 1)
+    center(spot = [0, 0], k = 0) {
+        const [x, y] = (this.tall ? this.focusTall : this.focus).map((v, i) => v + (spot[i] - v) * k);
+        const { view } = this.camera;
+        const part = 1 / (1 + 0.6 * k); // part de l'image gardée
+        view.width = view.fullWidth * part;
+        view.height = view.fullHeight * part;
+        view.offsetX = (view.fullWidth - (1 + x) * view.width) / 2;
+        view.offsetY = (view.fullHeight - (1 - y) * view.height) / 2;
+        this.uniforms.uFocus.value.set(x, y);
     }
 
     // Place la caméra avec une légère parallaxe sous le pointeur

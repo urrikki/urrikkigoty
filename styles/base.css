@@ -141,12 +141,14 @@ input[type="checkbox"] { width: 1.25rem; height: 1.25rem; accent-color: var(--ac
 .tier[data-rank=""] .letter { font-size: 1rem; line-height: 1.1; text-align: center; color: var(--ink); }
 .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--size, 150px), 40%), 1fr)); gap: 1.5rem 1rem; align-content: center; min-height: 3.5rem; }
 
-/* Tableau : les petits tiers partagent une ligne. --tile (hauteur d'une jaquette) est calculé par board.js */
-.board { display: flex; flex-wrap: wrap; }
-.board .tier { flex: 1 1 auto; max-width: 100%; }
-.board .tier[data-rank="S"] { --k: 1.2; }
-.board .items { display: flex; flex-wrap: wrap; gap: .5rem; }
-.board .item { flex: none; width: calc(var(--tile, 110px) * var(--k, 1) * .72); }
+/* Tableau : une ligne par tier, de haut en bas. --tile (hauteur d'une jaquette) est calculé par board.js.
+   Le panneau s'éclaircit vers la droite : le décor passe derrière les rangées courtes */
+.board { gap: .3rem; }
+.board .tier { padding: .3rem .5rem; background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 84%, transparent) 30%, color-mix(in srgb, var(--bg) 46%, transparent)); }
+.board .letter { font-size: min(clamp(2.4rem, 4vw, 4.2rem), var(--tile, 110px) * .62); }
+.board .tier[data-rank="NP"] .letter { font-size: min(clamp(1.5rem, 2.5vw, 2.6rem), var(--tile, 110px) * .42); }
+.board .items { display: flex; flex-wrap: wrap; gap: .4rem; min-height: 0; }
+.board .item { flex: none; width: calc(var(--tile, 110px) * .72); }
 .board .cover { aspect-ratio: .72; }
 /* Le nom sort sous la jaquette, au survol. Au doigt, il reste pour les lecteurs d'écran : la fiche l'affiche */
 .board .name { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
@@ -154,9 +156,8 @@ input[type="checkbox"] { width: 1.25rem; height: 1.25rem; accent-color: var(--ac
     .board .name { height: auto; overflow: visible; clip-path: none; left: 50%; top: calc(100% + .5rem); z-index: 3; width: max-content; max-width: 13rem; padding: .35rem .6rem; translate: -50% -.4rem; background: var(--ink); color: var(--bg); border-radius: 4px; font-size: .875rem; text-align: center; text-decoration: none !important; opacity: 0; pointer-events: none; transition: opacity .15s, translate .25s var(--out); }
     .board .item:is(:hover, :focus-visible) .name { opacity: 1; translate: -50% 0; }
 }
-/* Admin : une ligne par tier, même vide, pour y déposer une jaquette */
-.arrange .tier { flex-basis: 100%; }
-.arrange .items { min-height: 5.5rem; }
+/* Admin : un tier vide garde sa place, pour y déposer une jaquette */
+.board.arrange .items { min-height: 5.5rem; }
 
 .item { position: relative; display: block; text-decoration: none; color: var(--ink); min-width: 0; -webkit-touch-callout: none; }
 .cover { position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 3px; background: var(--surface); }
@@ -170,11 +171,11 @@ input[type="checkbox"] { width: 1.25rem; height: 1.25rem; accent-color: var(--ac
 .item .sub { display: block; font-size: .95rem; color: var(--muted); }
 .item:hover .name { text-decoration: underline; text-underline-offset: .2em; }
 
-/* Cadre : sa couleur vient de la jaquette (--tone, board.js), sa forme de la licence (skins.css) */
-.game { --tone: var(--accent); --edge: clamp(3px, .22vw + 1px, 5px); --lit: 34%; --frame: linear-gradient(155deg, color-mix(in oklab, var(--tone) 45%, white), var(--tone) 30%, color-mix(in oklab, var(--tone) 55%, black) 72%, var(--tone)); }
+/* Cadre : skins.css lui donne la forme et la matière de l'univers affiché */
+.game { --edge: clamp(3px, .22vw + 1px, 5px); --lit: 34%; --frame: linear-gradient(155deg, color-mix(in oklab, var(--accent) 45%, white), var(--accent) 30%, color-mix(in oklab, var(--accent) 55%, black) 72%, var(--accent)); }
 .game .cover { padding: var(--edge); background: var(--frame); }
 .game .cover img { border-radius: inherit; background: var(--surface); }
-.game:not(.wall *) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tone) var(--lit), transparent)); transition: scale .3s var(--out), opacity .35s; }
+.game:not(.wall *) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) var(--lit), transparent)); transition: scale .3s var(--out), opacity .35s; }
 .board .game:hover, .board .game:focus-visible { --lit: 95%; z-index: 4; scale: 1.14; }
 .item:hover .cover img { scale: 1.06; }
 .won { position: absolute; right: -.2rem; bottom: -.2rem; z-index: 2; padding: .15rem .35rem; background: var(--accent); color: var(--on); font-size: .6875rem; line-height: 1.2; font-weight: 800; border-radius: 3px; }
@@ -255,14 +256,17 @@ input[type="checkbox"] { width: 1.25rem; height: 1.25rem; accent-color: var(--ac
     .motion .wall.grabbing .wall-hint { opacity: 0; }
 }
 
-/* ── Fiche d'un jeu ── */
+/* ── Fiche d'un jeu : le décor de la liste reste vivant derrière, son sujet vient se placer derrière le boîtier ── */
 dialog { border: 0; color: var(--ink); background: var(--bg); margin: auto; }
 dialog::backdrop { background: color-mix(in oklab, var(--bg) 40%, rgb(0 0 0 / .8)); }
-.sheet { width: 100vw; height: 100dvh; max-width: none; max-height: none; overflow: hidden auto; overscroll-behavior: contain; }
-.sheet-back { position: fixed; inset: 0; z-index: -2; }
-.sheet-back img { width: 100%; height: 100%; object-fit: cover; scale: 1.3; filter: blur(70px) saturate(1.5); opacity: .5; }
-.sheet-back::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in oklab, var(--bg) 35%, transparent), color-mix(in oklab, var(--bg) 92%, transparent) 52%); }
-.sheet-rank { position: fixed; right: -2vw; bottom: -6vh; z-index: -1; font: var(--display-style) var(--display-weight) min(92vh, 62vw)/.8 var(--display), var(--text); color: var(--rank); opacity: .1; }
+.sheet { background: none; width: 100vw; height: 100dvh; max-width: none; max-height: none; overflow: hidden auto; overscroll-behavior: contain; }
+.sheet::backdrop { background: none; }
+:root:has(.sheet[open]:not(.leaving)) :is(.topbar, .hero, main, .next, .footer) { opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
+.sheet .body { padding: clamp(1.25rem, 2.4vw, 2.5rem); background: color-mix(in srgb, var(--bg) 90%, transparent); border-radius: 8px; }
+/* La lumière de la jaquette, autour du boîtier */
+.case-light { position: absolute; inset: -22% -45%; z-index: -1; pointer-events: none; mask: radial-gradient(closest-side, #000 25%, transparent); }
+.case-light img { width: 100%; height: 100%; object-fit: cover; filter: blur(48px) saturate(1.6); opacity: .55; }
+.sheet-rank { float: right; margin: 0 0 .5rem 1.5rem; font: var(--display-style) var(--display-weight) clamp(4rem, 8vw, 8.5rem)/.8 var(--display), var(--text); color: var(--rank); }
 .sheet .close { position: fixed; top: 1rem; right: max(1rem, env(safe-area-inset-right)); z-index: 2; background: var(--surface); }
 .sheet article { display: grid; grid-template-columns: minmax(16rem, 34rem) minmax(0, 44rem); gap: clamp(2.5rem, 7vw, 8rem); justify-content: center; align-items: start; padding: clamp(4.5rem, 10vh, 7rem) var(--gutter) 4rem; }
 .sheet h2 { font-size: clamp(2.4rem, 5vw, 5.2rem); overflow-wrap: break-word; }
@@ -289,6 +293,7 @@ dialog::backdrop { background: color-mix(in oklab, var(--bg) 40%, rgb(0 0 0 / .8
 .review p + p { margin-top: 1.1em; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 2rem; }
 .siblings { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 2rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.siblings:empty { display: none; }
 .siblings a { padding: .6rem 0; font-weight: 600; text-underline-offset: .25em; }
 .siblings a:last-child { grid-column: 2; text-align: right; }
 .siblings small { display: block; color: var(--muted); font-size: .95rem; font-weight: 400; }
@@ -366,12 +371,11 @@ dialog::backdrop { background: color-mix(in oklab, var(--bg) 40%, rgb(0 0 0 / .8
     .tools { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; max-width: 100vw; }
     .tools button { white-space: nowrap; border-color: var(--line); flex: none; }
     .items { --size: 92px; }
-    .board { gap: .3rem; }
-    .board .tier[data-rank] { --tier-label: 2rem; --k: 1; padding: .3rem; }
+    .board .tier[data-rank] { --tier-label: 2rem; padding: .25rem; }
     .board .tier-pin { gap: .3rem; }
-    .board .items { gap: 4px; min-height: 0; }
-    .board .letter { font-size: 1.9rem; }
-    .board .tier[data-rank="NP"] .letter { font-size: 1.2rem; }
+    .board .items { gap: 4px; }
+    .board .letter { font-size: 1.7rem; }
+    .board .tier[data-rank="NP"] .letter { font-size: 1.1rem; }
     .tiers .items:has(.licence) { --size: 100%; grid-template-columns: 1fr; }
     .gallery:has(.licence) { grid-template-columns: 1fr; }
     .tiers:not(.board) .tier[data-rank=""] .tier-pin, .few .tier-pin { grid-template-columns: 1fr; }
@@ -384,7 +388,6 @@ dialog::backdrop { background: color-mix(in oklab, var(--bg) 40%, rgb(0 0 0 / .8
     .laureate { width: 60%; }
     .sheet article { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }
     .case { position: relative; top: 0; justify-self: center; height: 46svh; }
-    .sheet-back::after { background: color-mix(in oklab, var(--bg) 82%, transparent); }
     .versus { grid-template-columns: 1fr; }
     .atlas[open] { grid-template-columns: 1fr; align-content: start; }
     .atlas-licences { columns: 1; }
