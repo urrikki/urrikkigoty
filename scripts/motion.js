@@ -21,6 +21,7 @@ let trip = 0;
 let entrance = null;  // entrée du titre en cours
 let peeking = false;  // menu des mondes ouvert sur le décor
 let warm = 0;
+let open = false;     // classement posé sur des panneaux : le décor reste visible autour
 
 const REST = 30; // angle de repos du boîtier : la tranche et son titre restent visibles
 
@@ -62,7 +63,7 @@ export function startMotion() {
         $('topbar').classList.toggle('solid', y > heroRun + innerHeight * 0.55);
         if (!stage) return;
         stage.scroll = calm.matches || peeking ? 0 : clamp(0, 1, y / (heroRun + innerHeight * 0.3));
-        stage.veilTo = peeking ? 0 : clamp(0, 1, (y - heroRun * 0.7) / (innerHeight * 0.72)) * (stage.current?.veil ?? 0.86);
+        stage.veilTo = peeking ? 0 : clamp(0, 1, (y - heroRun * 0.7) / (innerHeight * 0.72)) * (stage.current?.veil ?? 0.86) * (open ? 0.5 : 1);
         stage.speed = lenis ? lenis.velocity / 30 : 0;
         stage.paused = Boolean(document.querySelector('.sheet[open], .atlas[open]:not(.live)'));
         stage.tick(delta / 1000);
@@ -74,7 +75,7 @@ export function startMotion() {
 export function smoothScroll(on) {
     if (on === Boolean(lenis) || calm.matches) return;
     if (!on) { lenis.destroy(); lenis = null; return; }
-    lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 1.05, prevent: node => Boolean(node.closest?.('dialog')) });
+    lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 1.05, virtualScroll: glide, prevent: node => Boolean(node.closest?.('dialog')) });
     lenis.on('scroll', ScrollTrigger.update);
 }
 
@@ -82,6 +83,28 @@ export function scrollTo(target, { instant = false } = {}) {
     if (lenis) lenis.scrollTo(target, { immediate: instant, force: true, duration: 1.5, easing: t => 1 - Math.pow(1 - t, 4) });
     else if (typeof target === 'number') window.scrollTo({ top: target, behavior: 'instant' });
     else target.scrollIntoView({ behavior: 'instant', block: 'start' });
+}
+
+export const toList = options => scrollTo($('contenu').offsetTop, options);
+
+// Un seul cran de molette mène du décor au classement entier, et inversement
+const GLIDE = 1.5; // secondes
+let arrival = -1e4, rolled = 0;
+function glide({ deltaY, event }) {
+    if (event.type !== 'wheel' || event.ctrlKey || !deltaY || document.querySelector('dialog[open]')) return true;
+    const gap = event.timeStamp - rolled;
+    rolled = event.timeStamp;
+    const gliding = event.timeStamp < arrival;
+    // L'élan d'un pavé tactile dure plus longtemps que le trajet : il ne doit pas dépasser la liste
+    const inertia = gap < 80 && event.timeStamp - arrival < 600;
+    const top = $('contenu').offsetTop, down = deltaY > 0;
+    const leaves = down ? scrollY < top - 4 : scrollY > 0 && scrollY <= top + 4;
+    if (!gliding && !inertia && !leaves) return true;
+    event.preventDefault();
+    if (gliding || inertia) return false;
+    arrival = event.timeStamp + GLIDE * 1000;
+    lenis.scrollTo(down ? top : 0, { duration: GLIDE, force: true, easing: t => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2) });
+    return false;
 }
 
 // ── D'un monde à l'autre ──
@@ -122,7 +145,7 @@ export async function travel(update, { theme, color, tint, first = false }) {
         stageReady.then(s => { if (mine === trip) settle(s); });
         await Promise.race([document.fonts.ready, wait(900)]);
         root.classList.remove('booting');
-        titleIn(theme);
+        if (mine === trip) titleIn(theme);
         return;
     }
     // Le nouveau monde se charge pendant que la page s'efface
@@ -133,7 +156,7 @@ export async function travel(update, { theme, color, tint, first = false }) {
     entrance?.progress(1); // sinon l'ancien titre se remettrait en place par-dessus le nouveau
     update();
     scrollTo(0, { instant: true });
-    settle(stage);
+    stageReady.then(s => { if (mine === trip) settle(s); });
     gsap.set(PAGE, { clearProps: 'transform,opacity,visibility' });
     gsap.from('#contenu, #next, .footer', { autoAlpha: 0, duration: 0.6, delay: 0.3, clearProps: 'opacity,visibility' });
     titleIn(theme);
@@ -177,7 +200,7 @@ function decode(el, text) {
 
 function titleIn(theme) {
     const el = $('title');
-    gsap.from('#back, #heroText .hero-foot > *', { y: 34, autoAlpha: 0, duration: 0.9, delay: 0.5, ease: 'power3.out', stagger: 0.1, clearProps: 'transform,opacity,visibility' });
+    gsap.fromTo('#back, #heroText .hero-foot > *', { y: 34, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, delay: 0.5, ease: 'power3.out', stagger: 0.1, overwrite: true, clearProps: 'transform,opacity,visibility' });
     if (theme === 'metal-gear-solid') { entrance = decode(el, el.textContent); return; }
     if (theme === 'uncharted') {
         entrance = gsap.fromTo(el, { clipPath: 'inset(-20% 100% -20% -5%)' }, { clipPath: 'inset(-20% -5% -20% -5%)', duration: 1.5, ease: 'power1.inOut', clearProps: 'clipPath' });
@@ -214,29 +237,27 @@ export function playView(container, { theme, animate = true }) {
     view?.revert();
     view = null;
     last = [container, { theme, animate: false }];
+    open = Boolean(container.querySelector('.board, .few'));
     if (!moving()) return;
     view = gsap.context(() => {
         const cleanups = [];
         const pinned = wide.matches;
-        const parade = container.querySelector('.parade');
         const timeline = container.querySelector('.timeline');
         const wall = container.querySelector('.wall');
-        if (parade && pinned) cleanups.push(slide(parade, parade.querySelector('.items'), '.item'));
         if (timeline && pinned) cleanups.push(slide(timeline, timeline.querySelector('.timeline-track'), '.year', timeline.querySelector('.year-index')));
         if (wall && pinned) cleanups.push(spread(wall, animate));
 
         container.querySelectorAll('.tier').forEach(tier => {
             ScrollTrigger.create({ trigger: tier, start: 'top 82%', once: true, onEnter: () => tier.classList.add('in') });
         });
-        const skip = '.wall .item, .parade .item';
-        const cards = [...container.querySelectorAll('.item')].filter(el => !el.matches(skip) && !(pinned && el.closest('.timeline')));
+        const cards = [...container.querySelectorAll('.item')].filter(el => !el.matches('.wall .item') && !(pinned && el.closest('.timeline')));
         if (animate && cards.length) {
             const from = DROPS[theme] || drop;
             gsap.set(cards, { autoAlpha: 0 });
             ScrollTrigger.batch(cards, {
-                start: 'top 96%', once: true, interval: 0.08, batchMax: 14,
+                start: 'top 96%', once: true, interval: 0.08, batchMax: 80,
                 onEnter: batch => gsap.fromTo(batch, { ...from, duration: undefined, ease: undefined },
-                    { x: 0, y: 0, rotation: 0, rotationX: 0, skewX: 0, scale: 1, scaleX: 1, autoAlpha: 1, ...(from.filter && { filter: 'brightness(1) blur(0px)' }), ...(from.clipPath && { clipPath: 'inset(0 0 0% 0)' }), duration: from.duration, ease: from.ease, stagger: 0.055, clearProps: CLEAR })
+                    { x: 0, y: 0, rotation: 0, rotationX: 0, skewX: 0, scale: 1, scaleX: 1, autoAlpha: 1, ...(from.filter && { filter: 'brightness(1) blur(0px)' }), ...(from.clipPath && { clipPath: 'inset(0 0 0% 0)' }), duration: from.duration, ease: from.ease, stagger: Math.min(0.055, 1.1 / batch.length), clearProps: CLEAR })
             });
         }
         return () => cleanups.forEach(fn => fn?.());
@@ -312,7 +333,7 @@ function spread(wall, animate) {
     };
     const wrap = (v, size) => ((((v + size / 2) % size) + size) % size) - size / 2;
     const draw = () => {
-        if (!seen) return;
+        if (!seen || document.querySelector('dialog[open]')) return;
         if (!held) {
             at.x += push.x; at.y += push.y;
             push.x += (Math.sign(push.x || 1) * 0.35 - push.x) * 0.04;
@@ -406,6 +427,9 @@ function magnets() {
 
 // ── Fiche : la jaquette quitte la liste, devient un boîtier et se pose ──
 export function openCase(sheet, from, direction = 0) {
+    // Une fermeture encore en cours refermerait cette fiche-ci
+    gsap.killTweensOf(sheet);
+    gsap.set(sheet, { clearProps: 'opacity,visibility,transform' });
     const box = sheet.querySelector('.case-box');
     const drag = turnable(sheet.querySelector('.case'), box);
     if (!moving()) return;

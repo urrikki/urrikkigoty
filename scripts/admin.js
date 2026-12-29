@@ -4,7 +4,7 @@ import { API, RANKS, rankName, store, getList, itemsOf, post, canWrite } from '.
 import { THEMES } from './themes.js';
 
 export const admin = { active: false };
-let app = { render() {}, route() {} };
+let app = { render() {} };
 
 const SORTABLE = 'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js';
 const SORTABLE_HASH = 'sha512-TelkP3PCMJv+viMWynjKcvLsQzx6dJHvIGhfqzFtZKgAjKM1YPqcwzzDEoTc/BHjf43PcPzTQOjuTr4YdE8lNQ==';
@@ -277,6 +277,7 @@ export async function enableDrag(list) {
             delay: 180,
             delayOnTouchOnly: true,
             swapThreshold: 0.6,
+            invertedSwapThreshold: 1, // sinon, lâcher au milieu d'une jaquette d'un autre tier ne fait rien
             onStart: () => document.body.classList.add('dragging'),
             onEnd: e => {
                 // Le clic qui suit le lâcher ne doit pas ouvrir la fiche

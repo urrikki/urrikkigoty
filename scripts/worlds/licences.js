@@ -162,7 +162,10 @@ export default function shop(w) {
     let boxes = [], target = 0, focus = -1, settled = false, diving = false, dive = 0, shown = null, travel = 0, places = [];
 
     const clear = () => {
-        for (const box of boxes) for (const m of box.materials) { m.map?.dispose(); m.dispose(); }
+        for (const box of boxes) {
+            box.gone = true;
+            for (const m of box.materials) { m.map?.dispose(); m.dispose(); }
+        }
         row.clear();
         boxes = [];
     };
@@ -210,16 +213,18 @@ export default function shop(w) {
         });
         focus = settled ? target : -1;
     };
-    w.select = at => { target = clamp(at, 0, Math.max(0, boxes.length - 1)); w.stage.dirty = true; };
+    w.select = at => { diving = false; target = clamp(at, 0, Math.max(0, boxes.length - 1)); w.stage.dirty = true; };
     w.dive = () => { diving = true; w.stage.dirty = true; };
     w.onEnter = () => { diving = false; dive = 0; focus = settled ? target : -1; };
     // Belle définition pour le boîtier sur lequel on s'arrête
     w.sharpen = async at => {
         const box = boxes[at];
-        if (!box || box.sharp) return;
-        box.sharp = true;
+        if (!box || box.asked) return;
+        box.asked = true;
         const image = await readPicture(pictureSources(box.item.picture, { full: true }), 1000);
-        if (image && boxes.includes(box)) setCover(box, toTexture(image, false));
+        if (!image) { box.asked = false; return; }
+        box.sharp = true;
+        setCover(box, toTexture(image, false));
     };
 
     // ── Cadre : la scène défile avec la page, pour que la légende reste sous son boîtier ──
@@ -260,7 +265,7 @@ export default function shop(w) {
 
         if (still) focus = target;
         else if (enter > 0.34) focus += clamp(damp(focus, target, 8, dt) - focus, -13 * dt, 13 * dt);
-        dive = diving ? (still ? 1 : Math.min(1, dive + dt / 0.62)) : 0;
+        dive = still ? Number(diving) : clamp(dive + (diving ? dt : -dt) / 0.62, 0, 1);
 
         // Chacun pousse ses voisins à mesure qu'il se tourne
         const opened = boxes.map((_, i) => smoothstep(1 - Math.abs(i - focus), 0, 1));

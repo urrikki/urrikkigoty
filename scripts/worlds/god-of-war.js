@@ -1,6 +1,6 @@
 // God of War : colonnes grecques dans la brume, une lame enflammée fouette l'air au bout de sa chaîne.
 // Au défilement, les colonnes tombent et la caméra traverse.
-import { THREE, TAU, seeded, ease, lerp, smoothstep, clamp, noise2, backdrop, dust, mist, glow, instanced, facets, fuse, loft, patch, place } from './kit.js';
+import { THREE, seeded, ease, lerp, smoothstep, clamp, noise2, backdrop, dust, mist, glow, instanced, fuse, patch, place } from './kit.js';
 
 function column() {
     const flutes = 20, seg = flutes * 4, g = new THREE.CylinderGeometry(0.82, 1, 9, seg, 14, true).translate(0, 5.4, 0);

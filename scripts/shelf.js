@@ -152,7 +152,7 @@ export async function showShelf(items) {
     if (!next.length) return;
     if (!el) build();
     const same = JSON.stringify(next) === shown;
-    if (same && !fresh) return;
+    if (same && !fresh) { world?.select(at); return; }
     shown = JSON.stringify(next);
     const keep = fresh ? last : boxes[at]?.id;
     boxes = next;

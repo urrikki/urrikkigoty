@@ -5,7 +5,8 @@ import { THEMES, installThemes, themeOf, loadFonts, customAccent, customBackgrou
 import { renderTiers, renderYears, renderGallery, renderEmpty } from './views.js';
 import { showDetail, showComparison, showStats } from './detail.js';
 import { admin, initAdmin, renderAdminBar, enableDrag, disableDrag, openItemForm } from './admin.js';
-import { startMotion, travel, prepare, playView, scrollTo, smoothScroll, closeCase, moving, gsap } from './motion.js';
+import { fitBoard, watchBoard } from './board.js';
+import { startMotion, travel, prepare, playView, scrollTo, toList, smoothScroll, closeCase, moving, gsap } from './motion.js';
 import { openAtlas, closeAtlas, leaveAtlas } from './atlas.js';
 import { showShelf, hideShelf } from './shelf.js';
 
@@ -15,6 +16,8 @@ const state = {
     filters: { q: '', year: '', rank: '', sort: 'default', fav: false },
     compare: null
 };
+
+let heading = null; // liste demandée : affichée, ou encore en route
 
 const VIEWS = { tiers: 'Tier list', years: 'Par année', gallery: 'Galerie' };
 const isFiltered = () => {
@@ -53,8 +56,9 @@ function renderView({ animate = false } = {}) {
     if (!items.length && !canDrag) content = renderEmpty(list, filtered);
     else if (state.view === 'years') content = renderYears(list, items);
     else if (state.view === 'gallery') content = renderGallery(list, items);
-    else content = renderTiers(list, items, { admin: canDrag, filtered });
+    else content = renderTiers(list, items, { admin: canDrag });
     $('view').replaceChildren(content);
+    fitBoard();
     if (canDrag) enableDrag(list);
     playView($('view'), { theme: themeOf(list.theme), animate: animate && !canDrag });
 
@@ -72,7 +76,7 @@ function switchView(id) {
         onComplete: () => {
             gsap.set('#view', { clearProps: 'all' });
             renderView({ animate: true });
-            if ($('view').getBoundingClientRect().top < 0) scrollTo($('contenu'), { instant: true });
+            if ($('view').getBoundingClientRect().top < 0) toList({ instant: true });
         }
     });
 }
@@ -109,9 +113,9 @@ function renderChrome() {
 
     $('title').textContent = list.title;
     $('title').style.setProperty('--longest', Math.max(...list.title.split(' ').map(w => w.length)));
-    $('title').style.setProperty('--length', list.title.length);
     $('intro').textContent = list.intro || '';
     $('back').hidden = !list.parent;
+    $('enter').href = `#/${list.id}`; // ouvert dans un autre onglet, il mène à la bonne liste
     renderSwitch();
 
     const items = itemsOf(list.id);
@@ -140,7 +144,8 @@ function renderChrome() {
     else hideShelf(list.id);
 }
 
-export function render({ animate = false } = {}) {
+function render({ animate = false } = {}) {
+    if (!state.listId) return;
     renderChrome();
     renderView({ animate });
 }
@@ -162,16 +167,18 @@ function setCompare(on) {
 
 // ── Adresse : #/liste ou #/liste/jeu ──
 function address() {
+    if (location.hash === '#contenu') return [];
     try { return decodeURIComponent(location.hash).replace(/^#\/?/, '').split('/'); } catch { return []; } // adresse abîmée
 }
 
 async function route() {
-    if (location.hash === '#contenu') return;
+    if (location.hash === '#contenu' && state.listId) return;
     const [listId, gameSlug] = address();
     const list = getList(listId || 'goty');
     if (!list) { location.replace('#/goty'); return; }
 
-    if (list.id !== state.listId) {
+    if (list.id !== state.listId || list.id !== heading) {
+        heading = list.id;
         const first = state.listId === null;
         if ($('detail').open) $('detail').close();
         const update = () => {
@@ -183,7 +190,7 @@ async function route() {
             render({ animate: true });
         };
         await travel(update, { theme: themeOf(list.theme), color: customBackground(list.color), tint: list.color, first });
-        if (state.listId !== list.id) return; // un autre monde a été demandé entre-temps
+        if (state.listId !== list.id || heading !== list.id) return; // un autre monde a été demandé entre-temps
         if (!first && !gameSlug) $('title').focus({ preventScroll: true });
     }
 
@@ -219,7 +226,7 @@ function bindControls() {
     // Ces liens restent sur la page : l'adresse, elle, désigne une liste
     for (const link of document.querySelectorAll('a[href="#contenu"]')) link.addEventListener('click', e => {
         e.preventDefault();
-        scrollTo($('contenu'));
+        toList();
         $('contenu').focus({ preventScroll: true });
     });
 
@@ -238,7 +245,7 @@ function bindControls() {
         }
     });
 
-    // Fermer la fiche (bouton, Échap, clic autour) ramène à l'adresse de la liste
+    // Fermer la fiche (bouton ou Échap) ramène à l'adresse de la liste
     $('detail').addEventListener('close', () => {
         if (location.hash.split('/').length > 2) history.replaceState(null, '', `#/${state.listId}`);
     });
@@ -246,7 +253,8 @@ function bindControls() {
     $('atlas').addEventListener('cancel', e => { e.preventDefault(); closeAtlas(); });
     // Une fenêtre qui n'a rien à faire défiler ne laisse pas la molette bouger la page derrière
     for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('wheel', e => {
-        if (dialog.scrollHeight <= dialog.clientHeight) e.preventDefault();
+        const scrolls = el => el && el.scrollHeight > el.clientHeight;
+        if (!scrolls(dialog) && !scrolls(e.target.closest('textarea'))) e.preventDefault();
     }, { passive: false });
     $('panel').addEventListener('click', e => {
         // Pas avec un formulaire ouvert : une critique en cours de saisie serait perdue
@@ -262,19 +270,18 @@ function bindControls() {
     document.addEventListener('keydown', e => {
         if ((e.ctrlKey || e.metaKey) && e.key === 'f' && !document.querySelector('dialog[open]')) {
             e.preventDefault();
-            scrollTo($('contenu'));
+            toList();
             $('search').focus({ preventScroll: true });
         }
     });
-    addEventListener('hashchange', route);
 }
 
 async function start() {
     history.scrollRestoration = 'manual';
     installThemes();
-    bindControls();
     startMotion();
-    initAdmin({ render, route });
+    watchBoard();
+    initAdmin({ render });
     const live = loadLive();
     try {
         await loadStatic();
@@ -291,9 +298,13 @@ async function start() {
     const [wanted] = address();
     if (wanted && !getList(wanted)) await live;
     const shown = snapshot();
+    bindControls();
+    addEventListener('hashchange', route);
     await route();
     await live;
-    if (snapshot() !== shown || admin.active) render();
+    if (snapshot() === shown && !admin.active) return;
+    render();
+    if (!$('detail').open) route(); // l'adresse visait peut-être un jeu tout juste ajouté
 }
 
 start();

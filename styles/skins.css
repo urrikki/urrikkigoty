@@ -1,0 +1,76 @@
+/* ==========================================================
+   Le cadre de chaque jaquette. La forme vient de la licence du jeu,
+   même au milieu des GOTY ; sans licence, celle de la liste affichée.
+   --tone : couleur tirée de la jaquette (scripts/board.js).
+   ========================================================== */
+
+/* GOTY : la vitrine en arche */
+[data-skin="goty"] .cover, [data-skin="licences"] .cover, [data-skin="libre"] .cover { border-radius: 50% 50% 7px 7px / 13% 13% 7px 7px; }
+
+/* Indés : une photo collée, encre décalée */
+[data-skin="indes"] { --frame: #fff; }
+[data-skin="indes"] .cover { box-shadow: 4px 4px 0 var(--tone); rotate: -1.4deg; }
+
+/* Course : penché dans le virage */
+[data-skin="course"] :is(.cover, .cover img) { clip-path: polygon(9% 0, 100% 0, 91% 100%, 0 100%); }
+
+/* Assassin's Creed : une plaque de l'Animus, coin coupé */
+[data-skin="assassins-creed"] { --frame: linear-gradient(135deg, #fff 0 46%, #B3121D 46% 54%, #DDE5EA 54%); }
+[data-skin="assassins-creed"] :is(.cover, .cover img) { clip-path: polygon(16% 0, 100% 0, 100% 89%, 84% 100%, 0 100%, 0 11%); }
+
+/* Batman : un vitrail gothique */
+[data-skin="batman-arkham"] { --frame: linear-gradient(#5E7078, #1B262B 40%, #75898F 100%); }
+[data-skin="batman-arkham"] :is(.cover, .cover img) { clip-path: polygon(50% 0, 70% 3.5%, 87% 9%, 100% 18%, 100% 100%, 0 100%, 0 18%, 13% 9%, 30% 3.5%); }
+
+/* BioShock : gradins Art déco en laiton */
+[data-skin="bioshock"] { --frame: linear-gradient(155deg, #FFE9B0, #C8923C 30%, #6B4316 70%, #E8B65A); }
+[data-skin="bioshock"] :is(.cover, .cover img) { clip-path: polygon(16% 0, 84% 0, 84% 3%, 92% 3%, 92% 6%, 100% 6%, 100% 94%, 92% 94%, 92% 97%, 84% 97%, 84% 100%, 16% 100%, 16% 97%, 8% 97%, 8% 94%, 0 94%, 0 6%, 8% 6%, 8% 3%, 16% 3%); }
+
+/* Call of Duty : caisse de matériel, bandes d'avertissement */
+[data-skin="call-of-duty"] { --frame: repeating-linear-gradient(45deg, #1D2114 0 7px, #C9B23C 7px 14px); }
+[data-skin="call-of-duty"] .cover { border-radius: 2px; }
+
+/* The Elder Scrolls : pierre levée */
+[data-skin="elder-scrolls"] { --frame: linear-gradient(155deg, #E6ECEF, #8C99A2 35%, #4A555D 70%, #A9B5BC); }
+[data-skin="elder-scrolls"] :is(.cover, .cover img) { clip-path: polygon(50% 0, 100% 7%, 100% 93%, 50% 100%, 0 93%, 0 7%); }
+
+/* Fallout : écran bombé de l'abri */
+[data-skin="fallout"] { --frame: linear-gradient(#FFE27A, #FFD23B 50%, #C8961B); }
+[data-skin="fallout"] .cover { border-radius: 16% / 11%; }
+
+/* Gears of War : plaque de blindage boulonnée */
+[data-skin="gears-of-war"] { --frame: linear-gradient(155deg, #B9B6B0, #5C5853 35%, #7E0B12 36% 64%, #4A4642 65%); }
+[data-skin="gears-of-war"] :is(.cover, .cover img) { clip-path: polygon(14% 0, 86% 0, 100% 9%, 100% 91%, 86% 100%, 14% 100%, 0 91%, 0 9%); }
+
+/* God of War : marbre rayé de rouge */
+[data-skin="god-of-war"] { --frame: linear-gradient(105deg, #F3ECE2 0 58%, #A3140F 58% 76%, #F3ECE2 76%); }
+[data-skin="god-of-war"] :is(.cover, .cover img) { clip-path: polygon(0 4%, 60% 1%, 100% 0, 98% 52%, 100% 97%, 42% 100%, 1% 97%, 3% 48%); }
+
+/* GTA : une case de bande dessinée */
+[data-skin="grand-theft-auto"] { --frame: #fff; }
+[data-skin="grand-theft-auto"] .cover { border-radius: 0; box-shadow: 0 0 0 2px #120C16, 4px 4px 0 1px var(--tone); }
+
+/* Halo : visière */
+[data-skin="halo"] { --frame: linear-gradient(155deg, #D8FFF6, #7FD6C2 30%, #2E6E74 70%, #7FD6C2); }
+[data-skin="halo"] .cover { border-radius: 4px 22% 4px 22% / 4px 15% 4px 15%; }
+
+/* Mass Effect : la bande rouge et blanche du N7 */
+[data-skin="mass-effect"] { --frame: linear-gradient(90deg, #1A2138 0 70%, #F1F4F8 70% 80%, #FF5A4D 80%); }
+[data-skin="mass-effect"] .cover { border-radius: 0 20% 0 0 / 0 14% 0 0; }
+
+/* Metal Gear Solid : l'écran du Codec */
+[data-skin="metal-gear-solid"] { --frame: linear-gradient(#5FE3A1, #1F6B4B); }
+[data-skin="metal-gear-solid"] .cover { border-radius: 0; }
+[data-skin="metal-gear-solid"] .cover::after { content: ''; position: absolute; inset: var(--edge); background: repeating-linear-gradient(transparent 0 2px, rgb(0 20 14 / .3) 2px 4px); pointer-events: none; }
+
+/* Super Mario : le bloc */
+[data-skin="super-mario"] { --frame: linear-gradient(155deg, #FFE27A, #FFCB2E 40%, #E08A12); }
+[data-skin="super-mario"] .cover { border-radius: 16% / 11%; box-shadow: 0 0 0 2px #5B2A0E; }
+
+/* Uncharted : une photo glissée dans le carnet */
+[data-skin="uncharted"] { --frame: #F4EBD3; }
+[data-skin="uncharted"] .cover { padding-bottom: calc(var(--edge) * 3); border-radius: 0; rotate: 1.6deg; }
+
+/* Zelda : filet d'or double */
+[data-skin="zelda"] { --frame: linear-gradient(155deg, #FFF0A8, #F0C64A 30%, #8A6414 70%, #F0C64A); }
+[data-skin="zelda"] .cover { border-radius: 9px; box-shadow: 0 0 0 2px #0B2A1F, 0 0 0 3px #F0C64A; }

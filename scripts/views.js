@@ -1,9 +1,10 @@
 // ===== VUES : tier list, cérémonies / années, galerie =====
 import { h, plural, excerpt } from './dom.js';
-import { RANKS, rankName, setPicture, slug, itemsOf, getList, winnerOf, winningYear } from './data.js';
+import { RANKS, rankName, setPicture, slug, itemsOf, getList, licenceOf, winnerOf, winningYear } from './data.js';
 import { themeOf, customAccent } from './themes.js';
+import { dye } from './board.js';
 
-const FEW = 6;        // en dessous, chaque jeu a droit à une grande fiche
+const FEW = 3;        // en dessous, chaque jeu a droit à une grande fiche
 const WALL = 40;      // au-dessus, la galerie devient un mur à parcourir
 
 const byPosition = (a, b) => (a.position ?? 999) - (b.position ?? 999);
@@ -15,23 +16,26 @@ function picture(item, options) {
 }
 
 // Jaquette d'un jeu. rich : avec l'année et le début de la critique.
-export function gameCard(item, listId, { rich = false, full = false } = {}) {
+// Son cadre a la forme de sa licence (à défaut, de la liste) et la couleur de sa propre jaquette.
+function gameCard(item, listId, { rich = false, full = false } = {}) {
     const year = listId === 'goty' ? winningYear(item) : null;
-    return h(`a.item.game${year ? '.winner' : ''}${rich ? '.rich' : ''}`, {
+    const img = picture(item, { full });
+    const card = h(`a.item.game${year ? '.winner' : ''}${rich ? '.rich' : ''}`, {
         href: `#/${listId}/${slug(item.name)}`,
         draggable: false,
-        dataset: { name: item.name },
-        title: rich ? null : item.name
+        dataset: { name: item.name, skin: themeOf((licenceOf(item) ?? getList(listId)).theme) }
     },
-    h('span.cover', {}, picture(item, { full })),
+    h('span.cover', {}, img),
     rich
         ? h('span.blurb', {}, h('span.name', {}, item.name), h('span.sub', {}, year ? `Jeu de l'année ${year}` : String(item.year ?? '')), h('span.quote', {}, excerpt(item.review)))
         : h('span.name', {}, item.name),
-    year && !rich && h('span.won', {}, `GOTY ${year}`));
+    year && !rich && h('span.won', {}, 'GOTY ', h('span', {}, year)));
+    dye(card, img, item.picture);
+    return card;
 }
 
 // Coffret d'une licence : porte déjà les couleurs de sa propre page
-export function licenceCard(item) {
+function licenceCard(item) {
     const list = getList(item.list);
     const games = itemsOf(item.list);
     const others = games.filter(g => g.picture !== item.picture).slice(0, 2);
@@ -47,23 +51,22 @@ export function licenceCard(item) {
 }
 
 // admin : grille simple, celle qui se réorganise au glisser-déposer
-export function renderTiers(list, items, { admin = false, filtered = false } = {}) {
-    const few = !admin && !list.type && items.length <= FEW;
+export function renderTiers(list, items, { admin = false } = {}) {
+    const few = !admin && !list.type && itemsOf(list.id).length <= FEW;
     const card = item => (item.list ? licenceCard(item) : gameCard(item, list.id, { rich: few }));
     const row = (rank, label) => {
         const own = items.filter(i => (i.rank ?? null) === rank).sort(byPosition);
         if (!own.length && !admin) return null;
-        // Le tier S défile en grand, sauf quand on cherche ou qu'on classe
-        const parade = rank === 'S' && !admin && !few && !filtered && !list.type && own.length > 1;
-        return h(`section.tier${parade ? '.parade' : ''}`, { dataset: { rank: rank ?? '' }, 'aria-label': rankName(rank) },
+        return h('section.tier', { dataset: { rank: rank ?? '' }, 'aria-label': rankName(rank) },
             h('div.tier-pin', {},
                 h('h2.letter', {}, h('span', {}, label)),
-                h('div.items', { dataset: { rank: rank ?? '' } }, own.map(i => (parade ? gameCard(i, list.id, { rich: true, full: true }) : card(i))))));
+                h('div.items', { dataset: { rank: rank ?? '' } }, own.map(card))));
     };
     const ranked = RANKS.map(r => row(r, r));
     const tray = row(null, 'À classer');
     // En admin, ce qui reste à classer passe devant : c'est de là que partent les cartes
-    return h(`div.tiers${few ? '.few' : ''}`, {}, admin ? [tray, ...ranked] : [...ranked, tray]);
+    const kind = few ? '.few' : list.type ? '' : admin ? '.board.arrange' : '.board';
+    return h(`div.tiers${kind}`, {}, admin ? [tray, ...ranked] : [...ranked, tray]);
 }
 
 export function renderYears(list, items) {

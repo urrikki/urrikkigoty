@@ -1,5 +1,5 @@
 // Course : un circuit sans fin au crépuscule, piste mouillée. Plus on défile vite, plus la voiture accélère.
-import { THREE, TAU, NOISE, seeded, ease, lerp, clamp, damp, backdrop, dust, fuse, glow, instanced, patch, place, spray, studio } from './kit.js';
+import { THREE, NOISE, seeded, ease, lerp, clamp, damp, backdrop, dust, fuse, glow, instanced, patch, place, spray, studio } from './kit.js';
 
 // La piste ondule : la même courbe sert au shader et aux objets posés dessus
 const BEND = 'uniform vec2 uBend; vec3 bend(vec3 p){ float k = max(0., -p.z); p.x += uBend.x * k * k * .0011; p.y += uBend.y * k * k * .00042; return p; }';

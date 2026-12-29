@@ -179,6 +179,7 @@ export class Stage {
                 this.renderer.setRenderTarget(this.b);
                 await this.renderer.compileAsync(world.scene, world.camera);
                 this.renderer.setRenderTarget(null);
+                world.resize(...this.size); // la fenêtre a pu changer pendant la compilation
                 this.worlds.set(id, world);
                 this.trim(world);
                 return world;
@@ -206,7 +207,8 @@ export class Stage {
             if (this.wanted !== id) return;
         }
         if (world === (this.next ?? this.current)) {
-            if (!this.next) this.veilColor = veil;
+            if (this.next) this.veilNext.copy(veil);
+            else this.veilColor = veil;
             this.dirty = true;
             return;
         }
@@ -222,6 +224,7 @@ export class Stage {
         const u = this.mixPass.uniforms;
         u.uMask.value = MASKS.indexOf(world.mask);
         u.uEdge.value.copy(world.colors.accent);
+        this.veilNext = veil;
         const from = { ...this.look }, veilFrom = this.veilColor.clone();
         const k = { v: 0 };
         this.tween = gsap.to(k, {
@@ -229,7 +232,7 @@ export class Stage {
             onUpdate: () => {
                 u.uMix.value = k.v;
                 for (const key in this.look) this.look[key] = from[key] + (world.look[key] - from[key]) * k.v;
-                this.veilColor.copy(veilFrom).lerp(veil, k.v);
+                this.veilColor.copy(veilFrom).lerp(this.veilNext, k.v);
             },
             onComplete: () => {
                 this.current = world;
@@ -247,7 +250,7 @@ export class Stage {
     }
 
     trim(fresh) {
-        const ids = [...this.worlds.keys()].filter(id => id !== this.home && ![this.current, this.next, fresh].includes(this.worlds.get(id)));
+        const ids = [...this.worlds.keys()].filter(id => id !== this.home && id !== this.wanted && ![this.current, this.next, fresh].includes(this.worlds.get(id)));
         while (this.worlds.size > KEEP && ids.length) {
             const id = ids.shift();
             this.worlds.get(id).dispose();
@@ -279,11 +282,12 @@ export class Stage {
 
     // Appelé à chaque image par motion.js
     tick(delta) {
-        if (this.paused || !this.current || document.hidden) return;
+        // Redimensionner efface le canvas : il faut redessiner, même en pause
+        if ((this.paused && !this.dirty) || !this.current || document.hidden || this.canvas.hidden) return;
         if (this.still) {
             if (!this.dirty && this.veil === this.veilTo) return;
             this.veil = this.veilTo;
-        } else if (this.veil > 0.8 && !this.next && (this.odd = !this.odd)) {
+        } else if (!this.dirty && this.veil > 0.8 && !this.next && (this.odd = !this.odd)) {
             this.owed = delta; // scène presque couverte par la liste : une image sur deux
             return;
         }
@@ -347,12 +351,18 @@ export class Stage {
 
     // Machine trop lente : on baisse la définition plutôt que la fluidité
     watch(delta) {
-        if (delta > 0.12) return;
+        if (delta > 0.12 || this.settled) return;
+        this.pace = this.slow ? this.pace * 0.94 + delta * 0.06 : delta; // durée moyenne d'une image
         this.slow = this.slow * 0.94 + (delta > 0.024 ? 0.06 : 0);
-        if (this.slow > 0.6 && this.quality > 0.5) {
-            this.quality = Math.max(0.5, this.quality - 0.17);
-            this.slow = 0;
-            this.resize();
+        if (this.slow <= 0.6) return;
+        if (this.quality === 1) this.before = this.pace;
+        if (this.quality > 0.5) this.quality = Math.max(0.5, this.quality - 0.17);
+        else {
+            // Quatre fois moins de pixels sans rien gagner : l'écran est bridé, autant rester net
+            this.settled = true;
+            if (this.pace > this.before * 0.9) this.quality = 1;
         }
+        this.slow = 0;
+        this.resize();
     }
 }

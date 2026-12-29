@@ -159,8 +159,8 @@ export default function chart(w) {
         // Aiguille : ressort amorti qui cherche le pointeur, puis la croix
         const want = Math.hypot(px, py) > 0.05 && s < 0.3 ? -Math.atan2(px - 0.5, py + 0.35) : -0.5;
         spin += (Math.atan2(Math.sin(want - angle), Math.cos(want - angle)) * 16 - spin * 2.4) * dt;
-        angle += spin * dt + Math.sin(t * 9) * 0.0007;
-        needle.rotation.y = angle;
+        angle += spin * dt;
+        needle.rotation.y = angle + Math.sin(t * 9) * 0.005;
         compass.position.x = 4.3 + s * 3;
         base.position.x = 4.75 + s * 3;
         lantern.intensity = 2.15 + Math.sin(t * 7.3) * 0.05 + Math.sin(t * 13.7) * 0.05;

@@ -123,7 +123,7 @@ export default function plains(w) {
         });
         prize.instanceMatrix.needsUpdate = true;
         clouds.forEach(c => { const [a, r, y, v] = c.orbit; c.position.set(Math.cos(a + t * v) * r, y, Math.sin(a + t * v) * r - 3); });
-        moons.forEach((m, i) => { m.rotation.y = t * (i ? -0.2 : 0.16); m.position.y += Math.sin(t * 0.8 + i * 2) * 0.0015; });
+        moons.forEach((m, i) => { m.rotation.y = t * (i ? -0.2 : 0.16); m.position.y = (i ? 5.4 : 4.6) + Math.sin(t * 0.8 + i * 2) * 0.11; });
         w.aim(lerp(-0.4, 0.2, k), lerp(1.7, 5.7, k), lerp(w.tall ? 17 : 14.4, 6.6, k), lerp(0, 0.1, k), lerp(0.35, 2.6, k), lerp(0, -3, k), 0.6);
     };
 }
